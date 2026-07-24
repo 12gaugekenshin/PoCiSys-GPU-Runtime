@@ -46,16 +46,27 @@ set_status() {
 
 find_host_headers() {
   local kernel="$1"
-  local candidate
-  for candidate in \
-    "/host/usr/src/linux-headers-${kernel}" \
-    "/host/lib/modules/${kernel}/build"; do
-    if [ -f "${candidate}/Makefile" ]; then
-      printf '%s\n' "$candidate"
-      return 0
-    fi
-  done
-  return 1
+  local output="/usr/src/linux-headers-${kernel}"
+  local source
+
+  [ -f "${output}/Makefile" ] || return 1
+  source="$(
+    awk '
+      $1 == "include" &&
+      $2 ~ /^\/usr\/src\/linux-headers-.*-common\/Makefile$/ {
+        sub(/\/Makefile$/, "", $2)
+        print $2
+        exit
+      }
+    ' "${output}/Makefile"
+  )"
+
+  [ -n "$source" ] || return 1
+  [ -f "${source}/Makefile" ] || return 1
+  [ -f "${source}/include/linux/kernel.h" ] || return 1
+  [ -f "${output}/include/generated/autoconf.h" ] || return 1
+
+  printf '%s\n%s\n' "$source" "$output"
 }
 
 find_gpu_bdf() {
@@ -112,7 +123,7 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-write_field app_version "0.1.0"
+write_field app_version "0.1.1"
 write_field driver_version "$DRIVER_VERSION"
 write_field expected_pci_id "$EXPECTED_PCI_ID"
 write_field ollama_endpoint "http://pocisys-gpu-runtime_runtime_1:11434"
@@ -164,12 +175,16 @@ if [ "$PCI_CLASS" != "0x030200" ]; then
   wait "$STATUS_PID"
 fi
 
-HEADERS="$(find_host_headers "$KERNEL" || true)"
-if [ -z "$HEADERS" ]; then
+mapfile -t HEADER_PATHS < <(find_host_headers "$KERNEL" || true)
+KERNEL_SOURCE="${HEADER_PATHS[0]:-}"
+KERNEL_OUTPUT="${HEADER_PATHS[1]:-}"
+if [ -z "$KERNEL_SOURCE" ] || [ -z "$KERNEL_OUTPUT" ]; then
   set_status blocked "Matching host headers for kernel ${KERNEL} were not found. The GPU was left untouched."
   wait "$STATUS_PID"
 fi
-write_field kernel_headers "$HEADERS"
+write_field kernel_source "$KERNEL_SOURCE"
+write_field kernel_output "$KERNEL_OUTPUT"
+write_field kernel_headers "$KERNEL_OUTPUT"
 
 set_status preparing "Preparing NVIDIA ${DRIVER_VERSION} for kernel ${KERNEL}."
 if [ ! -f "$INSTALLER" ] ||
@@ -228,7 +243,7 @@ elif [ "$ORIGINAL_DRIVER" != "nvidia" ] && [ "$ORIGINAL_DRIVER" != "unbound" ]; 
 fi
 
 mkdir -p "/lib/modules/${KERNEL}"
-ln -sfn "$HEADERS" "/lib/modules/${KERNEL}/build"
+ln -sfn "$KERNEL_OUTPUT" "/lib/modules/${KERNEL}/build"
 
 if ! command -v nvidia-smi >/dev/null 2>&1 ||
    [ ! -f "/lib/modules/${KERNEL}/kernel/drivers/video/nvidia.ko" ]; then
@@ -244,7 +259,8 @@ if ! command -v nvidia-smi >/dev/null 2>&1 ||
       --no-opengl-files \
       --no-install-compat32-libs \
       --no-dkms \
-      --kernel-source-path="$HEADERS" \
+      --kernel-source-path="$KERNEL_SOURCE" \
+      --kernel-output-path="$KERNEL_OUTPUT" \
       --log-file-name="$INSTALL_LOG"; then
     set_status error "NVIDIA driver compilation failed. The P100 is being returned to nouveau; see ${INSTALL_LOG}."
     rebind_nouveau

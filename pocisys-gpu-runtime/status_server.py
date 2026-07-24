@@ -89,6 +89,8 @@ def snapshot() -> dict[str, Any]:
         "app_version": read_field("app_version"),
         "kernel": read_field("kernel"),
         "kernel_headers": read_field("kernel_headers"),
+        "kernel_source": read_field("kernel_source"),
+        "kernel_output": read_field("kernel_output"),
         "gpu_bdf": read_field("gpu_bdf"),
         "pci_class": read_field("pci_class"),
         "original_driver": read_field("original_driver"),
