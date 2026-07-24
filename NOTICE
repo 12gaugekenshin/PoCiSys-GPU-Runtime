@@ -1,0 +1,7 @@
+PoCiSys GPU Runtime
+Copyright 2026 12GaugeKenshin and PoCiSys
+
+This product downloads and uses third-party software at runtime. NVIDIA's
+driver remains subject to NVIDIA's applicable software license. Ollama remains
+subject to its own license. Those components are not redistributed in this
+repository.
