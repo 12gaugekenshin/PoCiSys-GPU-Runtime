@@ -64,6 +64,7 @@ find_host_headers() {
   [ -n "$source" ] || return 1
   [ -f "${source}/Makefile" ] || return 1
   [ -f "${source}/include/linux/kernel.h" ] || return 1
+  [ -f "${source}/scripts/Kbuild.include" ] || return 1
   [ -f "${output}/include/generated/autoconf.h" ] || return 1
 
   printf '%s\n%s\n' "$source" "$output"
@@ -123,7 +124,7 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-write_field app_version "0.1.1"
+write_field app_version "0.1.2"
 write_field driver_version "$DRIVER_VERSION"
 write_field expected_pci_id "$EXPECTED_PCI_ID"
 write_field ollama_endpoint "http://pocisys-gpu-runtime_runtime_1:11434"
