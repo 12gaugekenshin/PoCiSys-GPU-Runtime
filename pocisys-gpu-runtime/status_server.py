@@ -21,7 +21,7 @@ from typing import Any
 STATUS_DIR = Path(os.environ.get("POCISYS_STATUS_DIR", "/run/pocisys-gpu-runtime"))
 WEB_DIR = Path(os.environ.get("POCISYS_WEB_DIR", Path(__file__).with_name("web")))
 PORT = int(os.environ.get("POCISYS_STATUS_PORT", "8780"))
-TEST_MODEL = os.environ.get("POCISYS_TEST_MODEL", "qwen3.5:9b")
+TEST_MODEL = os.environ.get("POCISYS_TEST_MODEL", "qwen3.5:9b-64k")
 TEST_TIMEOUT_SECONDS = 45
 TEST_LOCK = threading.Lock()
 

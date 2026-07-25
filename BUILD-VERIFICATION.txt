@@ -1,6 +1,6 @@
-PoCiSys GPU Runtime v0.1.4
-Build verification: PASS (bounded inference test release)
-Date: 2026-07-24
+PoCiSys GPU Runtime v0.1.5
+Build verification: PASS (persistent model residency release)
+Date: 2026-07-25
 
 VERIFIED
 --------
@@ -16,7 +16,7 @@ VERIFIED
   /, /health, and /api/status.
 - The package contains no references to Rugix forced persistence, bootloader
   mutation, host modprobe configuration, systemctl, or the Docker socket.
-- Privileged startup source is pinned to the immutable v0.1.4 Git tag.
+- Privileged startup source is pinned to the immutable v0.1.5 Git tag.
 - Debian's split kernel-header layout is handled explicitly: the common
   headers are passed as NVIDIA's kernel source and the amd64 headers as its
   configured kernel output.
@@ -38,6 +38,9 @@ VERIFIED
 - Dashboard Safe Test uses a fixed prompt, disables thinking, limits output
   to 64 tokens and context to 2K, permits one request at a time, and applies
   a 45-second request timeout. Browser requests are restricted to same-origin.
+- Ollama keeps the selected model resident indefinitely so an idle Discord
+  request does not incur a model reload.
+- Dashboard Safe Test targets the installed qwen3.5:9b-64k model alias.
 
 REQUIRES LIVE TARGET VALIDATION
 -------------------------------
