@@ -1,4 +1,4 @@
-PoCiSys GPU Runtime v0.1.2
+PoCiSys GPU Runtime v0.1.3
 Build verification: PASS (post-v0.1.1 live diagnosis)
 Date: 2026-07-24
 
@@ -16,13 +16,13 @@ VERIFIED
   responses for /, /health, and /api/status.
 - The package contains no references to Rugix forced persistence, bootloader
   mutation, host modprobe configuration, systemctl, or the Docker socket.
-- Privileged startup source is pinned to the immutable v0.1.2 Git tag.
+- Privileged startup source is pinned to the immutable v0.1.3 Git tag.
 - Debian's split kernel-header layout is handled explicitly: the common
   headers are passed as NVIDIA's kernel source and the amd64 headers as its
   configured kernel output.
 - The matching host linux-kbuild scripts and tools are mounted read-only at
   the absolute path referenced by Debian's common header symlinks.
-- NVIDIA 550.163.01 no-compat32 installer is pinned to the official NVIDIA URL
+- NVIDIA 570.144 no-compat32 installer is pinned to the official NVIDIA URL
   and published SHA-256:
   00a3af290c649b5497a00e06751bcafdfa5537ffe5af8b1c18783f2402d9c1d9
 - Ollama 0.32.0 Linux AMD64 runtime is pinned to its GitHub release asset and

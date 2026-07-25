@@ -7,7 +7,7 @@ DATA_ROOT="${POCISYS_DATA_ROOT:-/agent-storage/pocisys-gpu-runtime}"
 CACHE_DIR="${DATA_ROOT}/cache"
 LOG_DIR="${DATA_ROOT}/logs"
 MODEL_DIR="${OLLAMA_MODELS:-${DATA_ROOT}/models}"
-DRIVER_VERSION="${POCISYS_NVIDIA_DRIVER_VERSION:-550.163.01}"
+DRIVER_VERSION="${POCISYS_NVIDIA_DRIVER_VERSION:-570.144}"
 DRIVER_URL="${POCISYS_NVIDIA_DRIVER_URL:?POCISYS_NVIDIA_DRIVER_URL is required}"
 DRIVER_SHA256="${POCISYS_NVIDIA_DRIVER_SHA256:?POCISYS_NVIDIA_DRIVER_SHA256 is required}"
 EXPECTED_PCI_ID="${POCISYS_EXPECTED_PCI_ID:-10de:15f8}"
@@ -124,7 +124,7 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-write_field app_version "0.1.2"
+write_field app_version "0.1.3"
 write_field driver_version "$DRIVER_VERSION"
 write_field expected_pci_id "$EXPECTED_PCI_ID"
 write_field ollama_endpoint "http://pocisys-gpu-runtime_runtime_1:11434"

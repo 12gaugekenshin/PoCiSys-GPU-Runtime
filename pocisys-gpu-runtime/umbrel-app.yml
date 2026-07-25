@@ -2,7 +2,7 @@ manifestVersion: 1
 id: pocisys-gpu-runtime
 category: ai
 name: PoCiSys GPU Runtime
-version: "0.1.2"
+version: "0.1.3"
 tagline: Isolated Tesla P100 runtime for local PoCiSys AI
 icon: https://raw.githubusercontent.com/12gaugekenshin/PoCiSys-GPU-Runtime/main/pocisys-gpu-runtime/icon.svg
 description: >-
@@ -33,10 +33,10 @@ support: https://github.com/12gaugekenshin/PoCiSys-GPU-Runtime/issues
 port: 8780
 gallery: []
 releaseNotes: >-
-  Initial guarded Tesla P100 runtime. Adds kernel-aware NVIDIA 550.163.01
-  bootstrap, official-download checksum verification, automatic nouveau
-  rollback on failure, a private GPU Ollama endpoint, SATA-backed model
-  storage, and a read-only status dashboard.
+  Moves the Tesla P100 to NVIDIA 570.144, the minimum driver branch required
+  by current Ollama releases for compute capability 6.0 GPUs. Adds Debian's
+  dwarves package so pahole is available while finalizing the NVIDIA kernel
+  modules. Retains checksum verification and automatic nouveau rollback.
 dependencies: []
 path: ""
 defaultUsername: ""
