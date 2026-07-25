@@ -61,6 +61,18 @@
         </p>
       </section>
 
+      <section class="safe-test">
+        <div>
+          <h2>Controlled model test</h2>
+          <p>
+            Runs one fixed prompt with thinking disabled, a 64-token ceiling,
+            2K context, and a 45-second request timeout.
+          </p>
+        </div>
+        <button id="safe-test-button" type="button">Run Safe Test</button>
+        <pre id="safe-test-result" hidden></pre>
+      </section>
+
       <footer>
         <span>PoCiSys GPU Runtime <span id="version"></span></span>
         <span id="updated">Waiting for first update</span>

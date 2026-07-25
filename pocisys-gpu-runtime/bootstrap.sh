@@ -124,7 +124,7 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-write_field app_version "0.1.3"
+write_field app_version "0.1.4"
 write_field driver_version "$DRIVER_VERSION"
 write_field expected_pci_id "$EXPECTED_PCI_ID"
 write_field ollama_endpoint "http://pocisys-gpu-runtime_runtime_1:11434"

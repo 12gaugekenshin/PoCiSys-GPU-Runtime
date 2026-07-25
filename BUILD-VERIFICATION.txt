@@ -1,5 +1,5 @@
-PoCiSys GPU Runtime v0.1.3
-Build verification: PASS (post-v0.1.1 live diagnosis)
+PoCiSys GPU Runtime v0.1.4
+Build verification: PASS (bounded inference test release)
 Date: 2026-07-24
 
 VERIFIED
@@ -12,11 +12,11 @@ VERIFIED
 - bootstrap.sh passes Bash syntax validation with Git for Windows Bash.
 - status_server.py passes Python bytecode compilation.
 - Dashboard app.js passes Node.js syntax validation.
-- The read-only status server was started locally and returned successful
-  responses for /, /health, and /api/status.
+- The status server was started locally and returned successful responses for
+  /, /health, and /api/status.
 - The package contains no references to Rugix forced persistence, bootloader
   mutation, host modprobe configuration, systemctl, or the Docker socket.
-- Privileged startup source is pinned to the immutable v0.1.3 Git tag.
+- Privileged startup source is pinned to the immutable v0.1.4 Git tag.
 - Debian's split kernel-header layout is handled explicitly: the common
   headers are passed as NVIDIA's kernel source and the amd64 headers as its
   configured kernel output.
@@ -24,7 +24,7 @@ VERIFIED
   the absolute path referenced by Debian's common header symlinks.
 - NVIDIA 570.144 no-compat32 installer is pinned to the official NVIDIA URL
   and published SHA-256:
-  00a3af290c649b5497a00e06751bcafdfa5537ffe5af8b1c18783f2402d9c1d9
+  f3532d135c934c1a25480275da3cf8edb32aa6c5fccef64f657463c26e26fb70
 - Ollama 0.32.0 Linux AMD64 runtime is pinned to its GitHub release asset and
   GitHub-published SHA-256:
   56362d7609dfa9e35aaebb7c9cab25605d8f0528ec3d5d585dc83d6642002bab
@@ -35,6 +35,9 @@ VERIFIED
   P100 to nouveau.
 - Ollama starts only after nvidia-smi validates the P100.
 - Runtime includes an 82 C Ollama thermal cutoff.
+- Dashboard Safe Test uses a fixed prompt, disables thinking, limits output
+  to 64 tokens and context to 2K, permits one request at a time, and applies
+  a 45-second request timeout. Browser requests are restricted to same-origin.
 
 REQUIRES LIVE TARGET VALIDATION
 -------------------------------

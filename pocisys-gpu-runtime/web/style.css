@@ -103,7 +103,8 @@ header p:last-child {
 
 .notice,
 article,
-.endpoint {
+.endpoint,
+.safe-test {
   border: 1px solid rgba(154, 181, 214, 0.14);
   border-radius: 18px;
   background: rgba(14, 21, 33, 0.84);
@@ -161,6 +162,54 @@ dd {
   margin-top: 18px;
 }
 
+.safe-test {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 18px;
+  align-items: center;
+  margin-top: 18px;
+  padding: 22px;
+}
+
+.safe-test h2,
+.safe-test p {
+  margin: 0;
+}
+
+.safe-test p {
+  color: #9eaec4;
+  line-height: 1.55;
+}
+
+.safe-test button {
+  min-width: 150px;
+  padding: 12px 16px;
+  border: 1px solid #39d99d;
+  border-radius: 11px;
+  background: rgba(36, 157, 116, 0.2);
+  color: #78ffd0;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.safe-test button:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.safe-test pre {
+  grid-column: 1 / -1;
+  overflow-x: auto;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid rgba(103, 255, 203, 0.22);
+  border-radius: 11px;
+  background: #090f17;
+  color: #d8e5f5;
+  white-space: pre-wrap;
+}
+
 code {
   display: block;
   overflow-x: auto;
@@ -201,6 +250,10 @@ footer {
   }
 
   .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .safe-test {
     grid-template-columns: 1fr;
   }
 

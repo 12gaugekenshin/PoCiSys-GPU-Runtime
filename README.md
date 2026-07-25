@@ -56,7 +56,7 @@ unexpected NVIDIA device or a display-class GPU.
    https://github.com/12gaugekenshin/PoCiSys-GPU-Runtime
    ```
 
-2. Create the immutable Git tag `v0.1.3` from the uploaded commit. The
+2. Create the immutable Git tag `v0.1.4` from the uploaded commit. The
    privileged runtime intentionally downloads its code from this tag rather
    than mutable `main`.
 3. Add that repository as an Umbrel Community App Store.
@@ -121,7 +121,7 @@ normal baseline.
 
 This design deliberately loads a proprietary kernel module from a privileged
 container because umbrelOS's Rugix root overlay discards ordinary host package
-installation at reboot. Treat v0.1.3 as hardware-specific beta software. It
+installation at reboot. Treat v0.1.4 as hardware-specific beta software. It
 must be validated on the target host before becoming Hermes's default provider.
 
 Built by [12GaugeKenshin](https://github.com/12gaugekenshin) with PoCiSys.

@@ -7,8 +7,10 @@ import json
 import mimetypes
 import os
 import subprocess
+import threading
 import urllib.error
 import urllib.request
+from urllib.parse import urlsplit
 from datetime import datetime, timezone
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -19,6 +21,9 @@ from typing import Any
 STATUS_DIR = Path(os.environ.get("POCISYS_STATUS_DIR", "/run/pocisys-gpu-runtime"))
 WEB_DIR = Path(os.environ.get("POCISYS_WEB_DIR", Path(__file__).with_name("web")))
 PORT = int(os.environ.get("POCISYS_STATUS_PORT", "8780"))
+TEST_MODEL = os.environ.get("POCISYS_TEST_MODEL", "qwen3.5:9b")
+TEST_TIMEOUT_SECONDS = 45
+TEST_LOCK = threading.Lock()
 
 
 def read_field(name: str, default: str = "") -> str:
@@ -106,6 +111,66 @@ def snapshot() -> dict[str, Any]:
     }
 
 
+def run_safe_test() -> dict[str, Any]:
+    payload = {
+        "model": TEST_MODEL,
+        "messages": [
+            {
+                "role": "system",
+                "content": (
+                    "You are running a bounded hardware test. Do not reason aloud. "
+                    "Follow the user's exact output instruction."
+                ),
+            },
+            {
+                "role": "user",
+                "content": "Reply with exactly: PoCiSys local GPU online.",
+            },
+        ],
+        "stream": False,
+        "think": False,
+        "keep_alive": "2m",
+        "options": {
+            "num_ctx": 2048,
+            "num_predict": 64,
+            "temperature": 0,
+        },
+    }
+    request = urllib.request.Request(
+        "http://127.0.0.1:11434/api/chat",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(
+        request, timeout=TEST_TIMEOUT_SECONDS
+    ) as response:
+        result = json.load(response)
+
+    eval_count = int(result.get("eval_count") or 0)
+    eval_duration = int(result.get("eval_duration") or 0)
+    tokens_per_second = (
+        round(eval_count / (eval_duration / 1_000_000_000), 2)
+        if eval_count and eval_duration
+        else 0
+    )
+    return {
+        "model": result.get("model", TEST_MODEL),
+        "response": str(result.get("message", {}).get("content", ""))[:1000],
+        "thinking_returned": bool(result.get("message", {}).get("thinking")),
+        "eval_tokens": eval_count,
+        "tokens_per_second": tokens_per_second,
+        "total_seconds": round(int(result.get("total_duration") or 0) / 1_000_000_000, 2),
+        "done_reason": result.get("done_reason", ""),
+        "limits": {
+            "thinking": False,
+            "max_output_tokens": 64,
+            "context_tokens": 2048,
+            "timeout_seconds": TEST_TIMEOUT_SECONDS,
+        },
+    }
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "PoCiSysGPUStatus/0.1"
 
@@ -153,6 +218,47 @@ class Handler(BaseHTTPRequestHandler):
 
         content_type = mimetypes.guess_type(candidate.name)[0] or "application/octet-stream"
         self.send_bytes(candidate.read_bytes(), content_type)
+
+    def do_POST(self) -> None:  # noqa: N802
+        path = self.path.split("?", 1)[0]
+        if path != "/api/safe-test":
+            self.send_error(HTTPStatus.NOT_FOUND)
+            return
+
+        origin = self.headers.get("Origin")
+        host = self.headers.get("Host")
+        if origin and (not host or urlsplit(origin).netloc != host):
+            self.send_bytes(
+                b'{"error":"Cross-origin test requests are not allowed."}\n',
+                "application/json",
+                HTTPStatus.FORBIDDEN,
+            )
+            return
+
+        if not TEST_LOCK.acquire(blocking=False):
+            self.send_bytes(
+                b'{"error":"A safe test is already running."}\n',
+                "application/json",
+                HTTPStatus.CONFLICT,
+            )
+            return
+
+        try:
+            result = run_safe_test()
+            body = json.dumps(result, separators=(",", ":")).encode("utf-8")
+            self.send_bytes(body, "application/json")
+        except urllib.error.HTTPError as error:
+            body = json.dumps(
+                {"error": f"Ollama returned HTTP {error.code}."}
+            ).encode("utf-8")
+            self.send_bytes(body, "application/json", HTTPStatus.BAD_GATEWAY)
+        except (OSError, urllib.error.URLError, json.JSONDecodeError) as error:
+            body = json.dumps(
+                {"error": f"Safe test failed: {error}"}
+            ).encode("utf-8")
+            self.send_bytes(body, "application/json", HTTPStatus.GATEWAY_TIMEOUT)
+        finally:
+            TEST_LOCK.release()
 
 
 if __name__ == "__main__":

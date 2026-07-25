@@ -78,3 +78,32 @@ async function refresh() {
 
 refresh();
 setInterval(refresh, 5000);
+
+byId("safe-test-button").addEventListener("click", async () => {
+  const button = byId("safe-test-button");
+  const result = byId("safe-test-result");
+  button.disabled = true;
+  button.textContent = "Testing...";
+  result.hidden = false;
+  result.textContent = "Loading the bounded model test...";
+
+  try {
+    const response = await fetch("/api/safe-test", { method: "POST" });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || `HTTP ${response.status}`);
+    result.textContent = [
+      `Response: ${data.response}`,
+      `Model: ${data.model}`,
+      `Thinking returned: ${data.thinking_returned ? "YES" : "No"}`,
+      `Output tokens: ${data.eval_tokens} / ${data.limits.max_output_tokens}`,
+      `Speed: ${data.tokens_per_second} tokens/sec`,
+      `Total time: ${data.total_seconds} seconds`,
+    ].join("\n");
+  } catch (error) {
+    result.textContent = `Test stopped: ${error.message}`;
+  } finally {
+    button.disabled = false;
+    button.textContent = "Run Safe Test";
+    refresh();
+  }
+});
