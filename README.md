@@ -1,127 +1,49 @@
 # PoCiSys GPU Runtime
 
-PoCiSys GPU Runtime is a GitHub-ready umbrelOS Community App Store for the
-specific PoCiSys server running an NVIDIA Tesla P100 PCIe 16 GB.
+PoCiSys GPU Runtime runs a private Ollama service on a supported NVIDIA Tesla
+P100 inside Umbrel. Its dashboard handles driver setup, GPU health, local model
+storage, and safe model tests.
 
-It follows the same proven repository structure as PoCiSys Hash Monitor:
+## Hardware requirements
 
-```text
-umbrel-app-store.yml
-pocisys-gpu-runtime/
-  umbrel-app.yml
-  docker-compose.yml
-  bootstrap.sh
-  status_server.py
-  icon.svg
-  web/
-```
-
-## What it does
-
-- Leaves the existing CPU Ollama app and PoCiSys Hash Monitor untouched.
-- Runs one isolated privileged container for the GPU driver and Ollama.
-- Builds NVIDIA's proprietary 570.144 module against the running host kernel.
-- Verifies NVIDIA's official installer with its published SHA-256 checksum.
-- Detaches only the compute-only P100 from `nouveau`.
-- Rebinds the P100 to `nouveau` if driver compilation or validation fails.
-- Starts Ollama only after `nvidia-smi` successfully validates the card.
-- Stops Ollama at a conservative 82 °C P100 safety threshold.
-- Keeps models, driver downloads, and logs on the existing SATA-backed
-  `hermes-agent-ssd` Docker volume.
-- Exposes a read-only status dashboard through Umbrel's authenticated app proxy.
-- Exposes Ollama only on Umbrel's private app network at:
-
-  ```text
-  http://pocisys-gpu-runtime_runtime_1:11434
-  ```
-
-## Exact first-release requirements
-
-- x86-64 umbrelOS host
+- x86-64 Umbrel server
 - NVIDIA Tesla P100 PCIe 16 GB (`10de:15f8`)
-- Matching kernel headers already present under `/usr/src`
+- Working forced-air cooling and the correct P100 power cable
 - Secure Boot disabled
-- Working P100 forced-air cooling
-- Existing external Docker volume named `hermes-agent-ssd`
-- Internet access on first start for the NVIDIA and Ollama downloads
+- Matching kernel headers available on the Umbrel host
+- External Docker volume named `hermes-agent-ssd`
+- Internet access during the first setup
 
-This is intentionally a narrow first release. It refuses to detach an
-unexpected NVIDIA device or a display-class GPU.
+This hardware-specific release intentionally refuses unsupported NVIDIA cards.
 
 ## Install
 
-1. Upload this repository to:
+1. Add [12Gauge's PoCiSys Store](https://github.com/12gaugekenshin/12Gauge-Umbrel-Community-Store#add-the-store-to-umbrel) to Umbrel.
+2. Install **PoCiSys GPU Runtime**.
+3. Open its dashboard and leave the server running while setup completes.
+4. Wait for **READY**. The first driver build and Ollama download can take
+   several minutes.
+5. Confirm the dashboard shows the P100, temperature, power, and 16 GB VRAM.
+6. Install a small quantized model and run **Safe Test**.
 
-   ```text
-   https://github.com/12gaugekenshin/PoCiSys-GPU-Runtime
-   ```
+Do not move Hermes or another important service to the runtime until Safe Test
+passes reliably.
 
-2. Create the immutable Git tag `v0.1.5` from the uploaded commit. The
-   privileged runtime intentionally downloads its code from this tag rather
-   than mutable `main`.
-3. Add that repository as an Umbrel Community App Store.
-4. Install **PoCiSys GPU Runtime**.
-5. Open its dashboard and wait for `READY`.
+## Local endpoint
 
-The first start downloads roughly 235 MB of NVIDIA driver data plus the pinned
-Ollama Linux runtime (approximately 1.4 GB), verifies both published SHA-256
-digests, and compiles the driver. Several minutes is normal. Do not reboot
-during the initial build.
-
-## First validation
-
-Do not move Hermes to the local provider immediately. Confirm:
-
-1. The status page reports `READY`.
-2. The device is `Tesla P100-PCIE-16GB`.
-3. Temperature, power, and 16 GB VRAM are visible.
-4. A small 7B/8B quantized model can be installed and tested.
-5. The runtime returns to `READY` after one controlled umbrelOS reboot.
-
-Only then configure Hermes to use:
+Other Umbrel apps can use:
 
 ```text
 http://pocisys-gpu-runtime_runtime_1:11434
 ```
 
-Keep the current Codex provider and the official CPU Ollama app configured as
-fallbacks during the beta.
+The endpoint is private to Umbrel's app network. It is not published to your
+LAN or the internet.
 
-## Persistent data
+## Persistent models
 
-The external `hermes-agent-ssd` volume is mounted at `/agent-storage`. This app
-uses:
+Models, logs, and cached driver files live under the external
+`hermes-agent-ssd` volume. Updating or reinstalling the app does not normally
+remove that model library.
 
-```text
-/agent-storage/pocisys-gpu-runtime/
-  cache/
-  logs/
-  models/
-```
-
-Uninstalling the app does not delete that external SATA-backed data.
-
-## Safety and rollback
-
-The runtime does **not**:
-
-- enable Rugix whole-root persistence;
-- install packages into the umbrelOS host root;
-- replace Docker's runtime;
-- modify bootloader or initramfs configuration;
-- change the AMD integrated graphics configuration;
-- modify Hash Monitor, Hermes, or the official Ollama app.
-
-If initialization fails after detaching the compute-only P100, the bootstrap
-unloads any partially loaded NVIDIA modules and attempts to return the card to
-the host `nouveau` driver. Removing the app and rebooting restores umbrelOS's
-normal baseline.
-
-## Beta limitation
-
-This design deliberately loads a proprietary kernel module from a privileged
-container because umbrelOS's Rugix root overlay discards ordinary host package
-installation at reboot. Treat v0.1.5 as hardware-specific beta software. It
-must be validated on the target host before becoming Hermes's default provider.
-
-Built by [12GaugeKenshin](https://github.com/12gaugekenshin) with PoCiSys.
+Source and support: [PoCiSys GPU Runtime on GitHub](https://github.com/12gaugekenshin/PoCiSys-GPU-Runtime)
