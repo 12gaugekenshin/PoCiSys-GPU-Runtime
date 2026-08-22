@@ -22,8 +22,19 @@ class PackagingTests(unittest.TestCase):
             (APP / "umbrel-app.yml").read_text(encoding="utf-8")
         )
         source = compose["services"]["runtime"]["environment"]["POCISYS_SOURCE_ZIP"]
-        self.assertEqual("0.1.10", manifest["version"])
-        self.assertTrue(source.endswith("/v0.1.10"))
+        self.assertEqual("0.1.11", manifest["version"])
+        self.assertTrue(source.endswith("/v0.1.11"))
+
+    def test_openlinkhub_download_and_api_urls_are_separate(self) -> None:
+        compose = yaml.safe_load(
+            (APP / "docker-compose.yml").read_text(encoding="utf-8")
+        )
+        environment = compose["services"]["runtime"]["environment"]
+        self.assertIn("github.com", environment["POCISYS_OPENLINKHUB_URL"])
+        self.assertEqual(
+            "http://127.0.0.1:27003",
+            environment["POCISYS_OPENLINKHUB_API_URL"],
+        )
 
     def test_openlinkhub_output_is_visible_in_umbrel_logs(self) -> None:
         bootstrap = (APP / "bootstrap.sh").read_text(encoding="utf-8")

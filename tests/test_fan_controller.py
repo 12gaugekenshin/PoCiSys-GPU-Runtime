@@ -118,6 +118,41 @@ class OpenLinkHubTests(unittest.TestCase):
         self.assertEqual(len(target.temperature_probes), 2)
         self.assertEqual(target.temperature_probes[0]["temperature_c"], 38.4)
 
+    def test_discovers_live_commander_duo_product_name(self):
+        client = fan_controller.OpenLinkHubClient()
+        client._json = mock.Mock(
+            return_value={
+                "code": 200,
+                "devices": {
+                    "LIVE-SERIAL": {
+                        "Product": "COMMANDER DUO",
+                        "Serial": "LIVE-SERIAL",
+                        "GetDevice": {
+                            "product": "COMMANDER DUO",
+                            "devices": {
+                                "0": {
+                                    "HasSpeed": True,
+                                    "channelId": 0,
+                                    "name": "Fan Channel 1",
+                                    "rpm": 3200,
+                                }
+                            },
+                        },
+                    }
+                },
+            }
+        )
+        target = client.discover()
+        self.assertEqual(target.product, "COMMANDER DUO")
+        self.assertEqual(target.serial, "LIVE-SERIAL")
+        self.assertEqual(target.physical_port, 1)
+
+    def test_controller_api_url_does_not_reuse_download_url(self):
+        self.assertEqual(
+            fan_controller.OPENLINKHUB_URL,
+            "http://127.0.0.1:27003",
+        )
+
     def test_manual_command_requires_status_one(self):
         client = fan_controller.OpenLinkHubClient()
         client._json = mock.Mock(return_value={"status": 0, "message": "rejected"})
