@@ -125,6 +125,49 @@ class OpenLinkHubTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "rejected"):
             client.set_speed(target, 70)
 
+    def test_discovery_error_lists_observed_products(self):
+        client = fan_controller.OpenLinkHubClient()
+        client._json = mock.Mock(
+            return_value={
+                "code": 200,
+                "devices": {
+                    "OTHER": {
+                        "Product": "Different Corsair Device",
+                        "Serial": "OTHER",
+                        "GetDevice": {},
+                    }
+                },
+            }
+        )
+        with self.assertRaisesRegex(RuntimeError, "Different Corsair Device"):
+            client.discover()
+
+    def test_channel_error_lists_reported_rpm_and_type(self):
+        client = fan_controller.OpenLinkHubClient()
+        client._json = mock.Mock(
+            return_value={
+                "code": 200,
+                "devices": {
+                    "DUO-SERIAL": {
+                        "Product": "iCUE COMMANDER DUO",
+                        "Serial": "DUO-SERIAL",
+                        "GetDevice": {
+                            "devices": {
+                                "0": {
+                                    "HasSpeed": False,
+                                    "channelId": 0,
+                                    "description": "Fan",
+                                    "rpm": 0,
+                                }
+                            }
+                        },
+                    }
+                },
+            }
+        )
+        with self.assertRaisesRegex(RuntimeError, "channel=0 speed=False rpm=0 type=Fan"):
+            client.discover()
+
 
 class ControllerPolicyTests(unittest.TestCase):
     def setUp(self):

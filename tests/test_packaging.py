@@ -22,13 +22,16 @@ class PackagingTests(unittest.TestCase):
             (APP / "umbrel-app.yml").read_text(encoding="utf-8")
         )
         source = compose["services"]["runtime"]["environment"]["POCISYS_SOURCE_ZIP"]
-        self.assertEqual("0.1.9", manifest["version"])
-        self.assertTrue(source.endswith("/v0.1.9"))
+        self.assertEqual("0.1.10", manifest["version"])
+        self.assertTrue(source.endswith("/v0.1.10"))
 
     def test_openlinkhub_output_is_visible_in_umbrel_logs(self) -> None:
         bootstrap = (APP / "bootstrap.sh").read_text(encoding="utf-8")
         self.assertIn(
             'exec > >(tee -a "${LOG_DIR}/openlinkhub.log") 2>&1', bootstrap
+        )
+        self.assertIn(
+            'exec > >(tee -a "${LOG_DIR}/fan-controller.log") 2>&1', bootstrap
         )
 
 
