@@ -1,59 +1,33 @@
-PoCiSys GPU Runtime v0.1.5
-Build verification: PASS (persistent model residency release)
-Date: 2026-07-25
+PoCiSys GPU Runtime v0.1.8
+Build verification: PRE-LIVE PASS
+Date: 2026-08-21
 
-VERIFIED
---------
-- Repository layout matches the working PoCiSys Hash Monitor community-store
-  structure.
-- umbrel-app-store.yml, umbrel-app.yml, and docker-compose.yml parse as YAML.
-- Manifest ID, version, port, service, external SATA volume, and source tag
-  assertions pass.
-- bootstrap.sh passes Bash syntax validation with Git for Windows Bash.
-- status_server.py passes Python bytecode compilation.
-- Dashboard app.js passes Node.js syntax validation.
-- The status server was started locally and returned successful responses for
-  /, /health, and /api/status.
-- The package contains no references to Rugix forced persistence, bootloader
-  mutation, host modprobe configuration, systemctl, or the Docker socket.
-- Privileged startup source is pinned to the immutable v0.1.5 Git tag.
-- Debian's split kernel-header layout is handled explicitly: the common
-  headers are passed as NVIDIA's kernel source and the amd64 headers as its
-  configured kernel output.
-- The matching host linux-kbuild scripts and tools are mounted read-only at
-  the absolute path referenced by Debian's common header symlinks.
-- NVIDIA 570.144 no-compat32 installer is pinned to the official NVIDIA URL
-  and published SHA-256:
-  f3532d135c934c1a25480275da3cf8edb32aa6c5fccef64f657463c26e26fb70
-- Ollama 0.32.0 Linux AMD64 runtime is pinned to its GitHub release asset and
-  GitHub-published SHA-256:
-  56362d7609dfa9e35aaebb7c9cab25605d8f0528ec3d5d585dc83d6642002bab
-- The bootstrap refuses non-x86-64 hosts, missing/mismatched P100 hardware,
-  display-class GPUs, missing kernel headers, and enabled Secure Boot before
-  detaching the card.
-- Failure and shutdown paths attempt to unload NVIDIA modules and return the
-  P100 to nouveau.
-- Ollama starts only after nvidia-smi validates the P100.
-- Runtime includes an 82 C Ollama thermal cutoff.
-- Dashboard Safe Test uses a fixed prompt, disables thinking, limits output
-  to 64 tokens and context to 2K, permits one request at a time, and applies
-  a 45-second request timeout. Browser requests are restricted to same-origin.
-- Ollama keeps the selected model resident indefinitely so an idle Discord
-  request does not incur a model reload.
-- Dashboard Safe Test targets the installed qwen3.5:9b-64k model alias.
+AUTOMATED VERIFICATION
+----------------------
+- Fan policy unit tests cover the exact temperature curve, interpolation,
+  10% utilization trigger, 60-second cooldown, invalid GPU telemetry,
+  zero-RPM fail-safe, ordered calibration, Commander DUO discovery, physical
+  port/channel mapping, and OpenLinkHub status:1 command validation.
+- Safe Test preflight tests require 100% and nonzero RPM.
+- Fan commands replace one small JSON command file; telemetry replaces one
+  bounded status file. No history arrays are retained.
+- Python modules compile and the dashboard JavaScript passes syntax checks.
+- bootstrap.sh passes Bash syntax validation.
+- Umbrel YAML and pinned-version assertions pass.
+- NVIDIA and Ollama artifacts remain checksum pinned.
+- OpenLinkHub 0.9.0 AMD64 is pinned to the official release URL and SHA-256:
+  dbb2252616d0fcea717cbbd99d9a74dae58298457ccda41afc53b89b1bb67251
+- Ollama cannot start until one Tesla P100 UUID and Commander DUO Fan Port 1
+  are confirmed with 100% target and nonzero RPM.
+- OpenLinkHub/controller loss stops inference, attempts 100%, and exits for an
+  Umbrel restart. Controller shutdown and reconnect paths command 100%.
 
-REQUIRES LIVE TARGET VALIDATION
--------------------------------
-- NVIDIA runfile recompilation with the corrected split Debian headers and
-  matching linux-kbuild path.
-- Detach/rebind behavior against the target host's nouveau module.
-- nvidia.ko and nvidia_uvm.ko loading against kernel
-  6.12.85+deb13-amd64.
-- P100 nvidia-smi telemetry and thermal behavior under load.
-- Ollama CUDA discovery and a conservative 7B/8B model test.
-- Clean restart after one controlled umbrelOS reboot.
-- Hermes connection through:
-  http://pocisys-gpu-runtime_runtime_1:11434
-
-The app must remain a beta and must not become Hermes's default provider until
-all live-target checks pass.
+LIVE TARGET VALIDATION REQUIRED BEFORE RELEASE
+----------------------------------------------
+- Record nvidia-smi UUID, PCI bus ID, temperature, and utilization.
+- Record lsusb Corsair VID:PID and report any PID other than 1b1c:0c56.
+- Record OpenLinkHub health, Commander DUO serial, Fan Port 1 channel, and RPM.
+- Validate 100%, 70%, 50%, and 40% for 20–30 seconds each while idle.
+- Validate utilization-forced 100%, healthy inference, 60-second cooldown, and
+  return to temperature-based control.
+- Confirm a final 100% command after validation before release operations.
